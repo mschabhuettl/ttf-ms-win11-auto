@@ -26,7 +26,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow enable watch.yml -R "$GITHUB_REPOSITORY"
+      # The current main, not the commit this run was queued for: an earlier
+      # run may have committed since.
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
       # HEAD requests only, nothing is downloaded.
       - name: Look for a new image
         id: detect
@@ -79,7 +83,11 @@ jobs:
     steps:
       - name: Install tools
         run: dnf -q install -y git make gh rpm-build rpmlint lpf genisoimage python3 python3-cryptography openssl wimlib-utils nbdkit nbdkit-basic-filters nbdkit-curl-plugin nbdfuse fuse3 7zip curl glibc-langpack-en
+      # The current main, not the commit this run was queued for: an earlier
+      # run may have committed since.
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Resolve the image
         run: tools/detect.py check --out "$RUNNER_TEMP/observed.json"

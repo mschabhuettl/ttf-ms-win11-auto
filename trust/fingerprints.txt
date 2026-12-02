@@ -1,2 +1,1 @@
-e8e95f0733a55e8bad7be0a1413ee23c51fcea64b3c8fa6a786935fddcc71961  ca-ms-windows-production-pca-2011.pem
 df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e  root-ms-root-ca-2010.pem

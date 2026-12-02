@@ -11,7 +11,9 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
+sys.path.insert(0, os.path.dirname(__file__))
 import catverify  # noqa: E402
+import pki  # noqa: E402
 
 SCAN = os.environ.get("REAL_SCAN")
 
@@ -57,6 +59,27 @@ class RealImageTest(unittest.TestCase):
             bad_result, bad = catverify.verify(files, cats)
             self.assertFalse(bad_result["arial.ttf"]["verified"])
             self.assertFalse(bad_result["calibri.ttf"]["verified"])
+
+    def test_foreign_root_and_foreign_signer(self):
+        import datetime
+        now = datetime.datetime.now(datetime.timezone.utc)
+        fonts = {"arial.ttf": os.path.join(SCAN, "fonts", "arial.ttf")}
+        with tempfile.TemporaryDirectory() as tmp:
+            # The real catalogs, but only a foreign root is pinned.
+            foreign = pki.Pki("foreign", now)
+            foreign.write_trust(os.path.join(tmp, "trust"))
+            result, _ = catverify.verify(fonts, os.path.join(SCAN, "catalogs"), os.path.join(tmp, "trust"))
+            self.assertFalse(result["arial.ttf"]["verified"])
+            # A catalog that lists the real hash but is signed under a foreign root,
+            # checked against Microsoft's pinned root.
+            cats = os.path.join(tmp, "cats")
+            os.mkdir(cats)
+            sha256, sha1 = catverify.file_hashes(fonts["arial.ttf"])
+            with open(os.path.join(cats, "fake.cat"), "wb") as f:
+                f.write(foreign.catalog([sha256, sha1], now))
+            result, bad = catverify.verify(fonts, cats)
+            self.assertFalse(result["arial.ttf"]["verified"])
+            self.assertEqual(bad, ["fake.cat"])
 
 
 if __name__ == "__main__":

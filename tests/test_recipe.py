@@ -84,6 +84,16 @@ class AdoptTest(unittest.TestCase):
         self.listed.append(b"a2")
         self.assertEqual(self.adopt(first)["release"], 2)
 
+    def test_returning_version_continues_its_numbering(self):
+        a = self.adopt()
+        self.files["wiminfo.txt"] = WIMINFO.replace("26300", "26400").encode()
+        b = self.adopt(a, {**OBSERVED, "url": URL.replace("26300.9", "26400.9")})
+        self.assertEqual((b["version"], b["release"]), ("10.0.26400.9", 1))
+        self.files["wiminfo.txt"] = WIMINFO.encode()
+        again = self.adopt(b)
+        self.assertEqual((again["version"], again["release"]), ("10.0.26300.9", 2))
+        self.assertEqual(again["releases"], {"10.0.26300.9": 2, "10.0.26400.9": 1})
+
 
 class AurTest(unittest.TestCase):
     def pkgbuild(self, ver, sums):

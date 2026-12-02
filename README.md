@@ -174,10 +174,12 @@ files (`Windows/System32/CatRoot/{F750E6C3-...}/*.cat`) from it and runs
 
 - A catalog is a PKCS#7 signed list of file hashes. Its signature is checked
   with OpenSSL, as of the time the catalog was issued (Microsoft's signing
-  certificates expire), against **Microsoft Windows Production PCA 2011**,
-  which in turn must chain to **Microsoft Root Certificate Authority 2010**.
-  Both certificates are pinned in `trust/` with their SHA-256 fingerprints
-  (`trust/fingerprints.txt`).
+  certificates expire). Only **Microsoft Root Certificate Authority 2010**
+  is pinned (`trust/`, SHA-256 fingerprint in `trust/fingerprints.txt`). The
+  intermediate CA that comes with the catalog may be any one that chains to
+  that root and was valid at the time of signing, so a new signing CA needs
+  no change here. The signer certificate must allow code signing and
+  Windows System Component Verification (1.3.6.1.4.1.311.10.3.6).
 - Every file in `Windows/Fonts` (also the bitmap `.fon` files) and the license
   text must have its SHA-256 listed in such a catalog (SHA-1 only if no
   catalog lists the SHA-256, which does not happen in practice). The catalog
@@ -221,7 +223,7 @@ A scheduled GitHub Actions workflow (`watch`) runs every day:
 | `fonts.sha256` | Verified checksums of the fonts and the license (generated) |
 | `data/image.json` | Recorded image: URL, size, version, checksums, catalogs, AUR note |
 | `data/rules.json` | Rule table: which font goes into which subpackage |
-| `trust/` | Pinned Microsoft certificates |
+| `trust/` | Pinned Microsoft root certificate |
 | `extract-fonts.sh` | Downloads and extracts the fonts during the local build |
 | `udf-extent.py` | Locates a file in the ISO's UDF file system |
 | `eula.txt` | Licence notice, also shown by `lpf update` |

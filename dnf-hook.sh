@@ -26,6 +26,7 @@ eula=/usr/share/lpf/packages/$pkg/eula/eula.txt
 log=/var/lib/lpf/log/$pkg.log
 resultdir=/var/lib/lpf/rpms/$pkg
 accepted=/var/lib/ttf-ms-win11-auto/accepted-license.sha256
+journal=/var/lib/ttf-ms-win11-auto/hook.log  # root's own record, never lpf's log
 
 say() { echo "ttf-ms-win11-auto: $*"; }
 
@@ -79,8 +80,8 @@ say "Building $pkg $target from Microsoft's Windows 11 image (about 450 MiB down
 say "Installing ttf-ms-win11-auto means you accept Microsoft's license terms ($eula)."
 as_lpf set-state "$pkg" build-wait >/dev/null 2>&1
 as_lpf build "$pkg"
-# The log now exists and belongs to pkg-build; root may append to it.
-echo "$(date -u +%FT%TZ) license accepted by installing ttf-ms-win11-auto ($target)" >> "$log"
+mkdir -p "${journal%/*}"
+echo "$(date -u +%FT%TZ) license accepted by installing ttf-ms-win11-auto ($target)" >> "$journal"
 grep -a '^- ' "$log" | tail -6 | sed 's/^/  /'
 if [ "$(cat "/var/lib/lpf/packages/$pkg/state" 2>/dev/null)" != install-wait ]; then
     as_lpf set-state "$pkg" failed >/dev/null 2>&1
@@ -108,7 +109,7 @@ new=$(sha256sum "$eula" /usr/share/licenses/$pkg/license.rtf 2>/dev/null)
 if [ -f "$accepted" ] && [ "$new" != "$(cat "$accepted")" ]; then
     msg="license text changed since the last acceptance; accepted again by installing ttf-ms-win11-auto $target"
     say "$msg"
-    echo "$(date -u +%FT%TZ) $msg" >> "$log"
+    echo "$(date -u +%FT%TZ) $msg" >> "$journal"
 fi
 echo "$new" > "$accepted"
 exit 0

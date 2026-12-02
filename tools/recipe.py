@@ -211,23 +211,30 @@ def adopt_files(scan, observed, rules, previous, trust=None):
                         "catalog": e["catalog"], "hash": e["hash"]})
     shipped.sort(key=lambda f: (f["path"].count("/"), f["path"].lower()))
     e = result["license.rtf"]
-    release = 1
+    # The highest release ever used per version: a version that returns after
+    # another one (A, B, A) continues its numbering instead of starting at 1.
+    releases = dict(previous.get("releases", {previous["version"]: previous["release"]})) if previous else {}
     if previous and previous["version"] == version:
         release = previous["release"]
+    else:
+        release = releases.get(version, 0) + 1
     state = {
         "version": version,
         "release": release,
+        "releases": releases,
         "image": {k: observed.get(k) for k in ("link", "url", "size", "last_modified", "etag")},
         "license": {"sha256": e["sha256"], "catalog": e["catalog"], "hash": e["hash"]},
         "files": shipped,
         "aur": {"status": "not checked"},
     }
+    releases[version] = release
     state["image"]["detected"] = today()
     if previous and previous["version"] == version:
         old = {k: previous[k] for k in ("license", "files")}
         old["url"] = previous["image"]["url"]
         if old != {"license": state["license"], "files": shipped, "url": url}:
             state["release"] = release + 1
+            releases[version] = release + 1
         else:  # the same recipe: keep the record of the first detection
             state["image"]["detected"] = previous["image"]["detected"]
     return state

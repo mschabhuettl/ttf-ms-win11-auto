@@ -1,6 +1,9 @@
 {
  "version": "10.0.26300.9457",
  "release": 1,
+ "releases": {
+  "10.0.26300.9457": 1
+ },
  "image": {
   "link": "https://go.microsoft.com/fwlink/?LinkId=2382600&clcid=0x409&culture=en-us&country=us",
   "url": "https://software-static.download.prss.microsoft.com/dbazure/26300.9457.260913-1737.26h2_ge_release_svc_refresh_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso",
