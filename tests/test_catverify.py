@@ -1,9 +1,12 @@
 import datetime
 import hashlib
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 sys.path.insert(0, os.path.dirname(__file__))
@@ -92,6 +95,19 @@ class CatalogTest(unittest.TestCase):
         self.write(self.cats, "plain.cat", self.ms.catalog([sha], NOW))
         entry, _ = self.run_verify()
         self.assertEqual((entry["verified"], entry["catalog"]), (True, "plain.cat"))
+
+    def test_system_trust_store_is_not_consulted(self):
+        pem = os.path.join(self.tmp.name, "foreign-root.pem")
+        self.write(self.tmp.name, "foreign-root.pem", self.other.root.public_bytes(pki.serialization.Encoding.PEM))
+        certdir = os.path.join(self.tmp.name, "certs")
+        os.mkdir(certdir)
+        subject_hash = subprocess.run(["openssl", "x509", "-in", pem, "-hash", "-noout"], check=True,
+                                      capture_output=True, text=True).stdout.strip()
+        shutil.copy(pem, os.path.join(certdir, subject_hash + ".0"))
+        self.write(self.cats, "foreign.cat", self.other.catalog(self.hashes(self.data), NOW))
+        env = {"SSL_CERT_DIR": certdir, "SSL_CERT_FILE": pem}
+        with unittest.mock.patch.dict(os.environ, env):
+            self.assertFalse(self.run_verify()[0]["verified"])
 
     def test_new_intermediate_under_the_same_root(self):
         newer = pki.Pki("reissued", NOW, root_of=self.ms)

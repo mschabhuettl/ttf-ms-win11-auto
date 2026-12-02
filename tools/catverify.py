@@ -179,7 +179,7 @@ def signature_valid(cat_path, roots, issued):
             for root in roots:
                 f.write(read_bytes(root))
         r = subprocess.run(["openssl", "smime", "-verify", "-inform", "DER", "-binary", "-in", cat_path,
-                            "-CAfile", anchors, "-purpose", "any", "-signer", signer,
+                            "-CAfile", anchors, "-no-CApath", "-no-CAstore", "-purpose", "any", "-signer", signer,
                             "-attime", str(int(issued.timestamp())), "-out", os.devnull],
                            capture_output=True)
         if r.returncode != 0:
