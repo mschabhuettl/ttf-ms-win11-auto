@@ -1,0 +1,4 @@
+# Build and install the ttf-ms-win11 fonts with lpf whenever ttf-ms-win11-auto
+# is installed or upgraded (see /usr/libexec/ttf-ms-win11-auto/dnf-hook).
+# Comment out the line below to go back to building with "lpf update".
+post_transaction:ttf-ms-win11-auto:in:enabled=host-only:/usr/libexec/ttf-ms-win11-auto/dnf-hook

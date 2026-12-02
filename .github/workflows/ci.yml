@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      e2e:
+        description: Run the full extraction and lpf build test
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:latest
+    steps:
+      - name: Install tools
+        run: dnf -q install -y git make rpm-build rpmlint lpf genisoimage python3 glibc-langpack-en
+      - uses: actions/checkout@v6
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Build and rpmlint
+        run: make lint
+      - name: Tests
+        run: make test
+
+  e2e:
+    if: github.event_name == 'workflow_dispatch' && inputs.e2e
+    needs: lint
+    runs-on: ubuntu-latest
+    container:
+      image: registry.fedoraproject.org/fedora:latest
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v6
+      # Downloads from Microsoft, builds and installs the fonts, then deletes
+      # everything. Nothing is uploaded or cached.
+      - name: Extraction and lpf build test
+        run: tools/e2e-test.sh local

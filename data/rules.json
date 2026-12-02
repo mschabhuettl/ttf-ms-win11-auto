@@ -1,0 +1,241 @@
+{
+ "packages": [
+  {
+   "name": "",
+   "summary": "Microsoft Windows 11 TrueType fonts",
+   "description": "This package holds the Latin, Greek, Cyrillic and symbol fonts, among them\nArial, Calibri, Cambria, Consolas, Segoe UI and Times New Roman."
+  },
+  {
+   "name": "japanese",
+   "summary": "Microsoft Windows 11 Japanese TrueType fonts",
+   "description": "This package holds the Japanese fonts."
+  },
+  {
+   "name": "korean",
+   "summary": "Microsoft Windows 11 Korean TrueType fonts",
+   "description": "This package holds the Korean fonts."
+  },
+  {
+   "name": "sea",
+   "summary": "Microsoft Windows 11 Southeast Asian TrueType fonts",
+   "description": "This package holds the Southeast Asian fonts."
+  },
+  {
+   "name": "thai",
+   "summary": "Microsoft Windows 11 Thai TrueType fonts",
+   "description": "This package holds the Thai fonts."
+  },
+  {
+   "name": "zh_cn",
+   "summary": "Microsoft Windows 11 Simplified Chinese TrueType fonts",
+   "description": "This package holds the Simplified Chinese fonts."
+  },
+  {
+   "name": "zh_tw",
+   "summary": "Microsoft Windows 11 Traditional Chinese TrueType fonts",
+   "description": "This package holds the Traditional Chinese fonts."
+  },
+  {
+   "name": "other",
+   "summary": "Microsoft Windows 11 Other TrueType fonts",
+   "description": "This package holds Ebrima, Gadugi and MV Boli."
+  }
+ ],
+ "rules": [
+  {
+   "package": "",
+   "names": [
+    "arial.ttf",
+    "arialbd.ttf",
+    "arialbi.ttf",
+    "ariali.ttf",
+    "ariblk.ttf",
+    "bahnschrift.ttf",
+    "calibri.ttf",
+    "calibrib.ttf",
+    "calibrii.ttf",
+    "calibril.ttf",
+    "calibrili.ttf",
+    "calibriz.ttf",
+    "cambria.ttc",
+    "cambriab.ttf",
+    "cambriai.ttf",
+    "cambriaz.ttf",
+    "Candara.ttf",
+    "Candarab.ttf",
+    "Candarai.ttf",
+    "Candaral.ttf",
+    "Candarali.ttf",
+    "Candaraz.ttf",
+    "comic.ttf",
+    "comicbd.ttf",
+    "comici.ttf",
+    "comicz.ttf",
+    "consola.ttf",
+    "consolab.ttf",
+    "consolai.ttf",
+    "consolaz.ttf",
+    "constan.ttf",
+    "constanb.ttf",
+    "constani.ttf",
+    "constanz.ttf",
+    "corbel.ttf",
+    "corbelb.ttf",
+    "corbeli.ttf",
+    "corbell.ttf",
+    "corbelli.ttf",
+    "corbelz.ttf",
+    "cour.ttf",
+    "courbd.ttf",
+    "courbi.ttf",
+    "couri.ttf",
+    "framd.ttf",
+    "framdit.ttf",
+    "Gabriola.ttf",
+    "georgia.ttf",
+    "georgiab.ttf",
+    "georgiai.ttf",
+    "georgiaz.ttf",
+    "impact.ttf",
+    "Inkfree.ttf",
+    "l_10646.ttf",
+    "lucon.ttf",
+    "marlett.ttf",
+    "micross.ttf",
+    "pala.ttf",
+    "palab.ttf",
+    "palabi.ttf",
+    "palai.ttf",
+    "SansSerifCollection.ttf",
+    "segmdl2.ttf",
+    "SegoeIcons.ttf",
+    "segoepr.ttf",
+    "segoeprb.ttf",
+    "segoesc.ttf",
+    "segoescb.ttf",
+    "segoeui.ttf",
+    "segoeuib.ttf",
+    "segoeuii.ttf",
+    "segoeuil.ttf",
+    "segoeuisl.ttf",
+    "segoeuiz.ttf",
+    "seguibl.ttf",
+    "seguibli.ttf",
+    "seguiemj.ttf",
+    "seguihis.ttf",
+    "seguili.ttf",
+    "seguisb.ttf",
+    "seguisbi.ttf",
+    "seguisli.ttf",
+    "seguisym.ttf",
+    "SegUIVar.ttf",
+    "SitkaVF-Italic.ttf",
+    "SitkaVF.ttf",
+    "sylfaen.ttf",
+    "symbol.ttf",
+    "tahoma.ttf",
+    "tahomabd.ttf",
+    "times.ttf",
+    "timesbd.ttf",
+    "timesbi.ttf",
+    "timesi.ttf",
+    "trebuc.ttf",
+    "trebucbd.ttf",
+    "trebucbi.ttf",
+    "trebucit.ttf",
+    "verdana.ttf",
+    "verdanab.ttf",
+    "verdanai.ttf",
+    "verdanaz.ttf",
+    "webdings.ttf",
+    "wingding.ttf"
+   ]
+  },
+  {
+   "package": "japanese",
+   "names": [
+    "msgothic.ttc",
+    "YuGothB.ttc",
+    "YuGothL.ttc",
+    "YuGothM.ttc",
+    "YuGothR.ttc"
+   ]
+  },
+  {
+   "package": "korean",
+   "names": [
+    "malgun.ttf",
+    "malgunbd.ttf",
+    "malgunsl.ttf"
+   ]
+  },
+  {
+   "package": "sea",
+   "names": [
+    "himalaya.ttf",
+    "javatext.ttf",
+    "mmrtext.ttf",
+    "mmrtextb.ttf",
+    "monbaiti.ttf",
+    "msyi.ttf",
+    "Nirmala.ttc",
+    "ntailu.ttf",
+    "ntailub.ttf",
+    "phagspa.ttf",
+    "phagspab.ttf",
+    "taile.ttf",
+    "taileb.ttf"
+   ]
+  },
+  {
+   "package": "thai",
+   "names": [
+    "LeelaUIb.ttf",
+    "LeelawUI.ttf",
+    "LeelUIsl.ttf"
+   ]
+  },
+  {
+   "package": "zh_cn",
+   "names": [
+    "msyh.ttc",
+    "msyhbd.ttc",
+    "msyhl.ttc",
+    "simsun.ttc",
+    "simsunb.ttf",
+    "SimsunExtG.ttf"
+   ]
+  },
+  {
+   "package": "zh_tw",
+   "names": [
+    "mingliub.ttc",
+    "msjh.ttc",
+    "msjhbd.ttc",
+    "msjhl.ttc"
+   ]
+  },
+  {
+   "package": "other",
+   "names": [
+    "ebrima.ttf",
+    "ebrimabd.ttf",
+    "gadugi.ttf",
+    "gadugib.ttf",
+    "mvboli.ttf"
+   ]
+  },
+  {
+   "package": null,
+   "pattern": "\\.fon$"
+  },
+  {
+   "package": null,
+   "names": [
+    "desktop.ini",
+    "fms_metadata.xml",
+    "StaticCache.dat"
+   ]
+  }
+ ]
+}

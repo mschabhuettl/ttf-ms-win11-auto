@@ -1,0 +1,162 @@
+name: Watch the Windows image
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: watch
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      actions: write
+    outputs:
+      status: ${{ steps.detect.outputs.status }}
+    steps:
+      # Scheduled workflows are disabled after 60 days without repository
+      # activity; re-enabling this one each run keeps the daily check alive.
+      - name: Keep the schedule active
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable watch.yml -R "$GITHUB_REPOSITORY"
+      - uses: actions/checkout@v6
+      # HEAD requests only, nothing is downloaded.
+      - name: Look for a new image
+        id: detect
+        run: tools/detect.py check --issue "$RUNNER_TEMP/issue.md"
+      - name: Open an issue when the image cannot be found
+        if: steps.detect.outputs.status == 'unresolvable'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Windows 11 evaluation image not found"
+          if gh issue list --state open --search "in:title \"$title\"" --json title --jq '.[].title' | grep -qxF "$title"; then
+            echo "Issue already open: $title"
+          else
+            gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md"
+          fi
+      # Information only, no release depends on it.
+      - name: Compare with the AUR package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=$(tools/aurinfo.py --issue "$RUNNER_TEMP/aur-issue.md")
+          echo "::notice title=AUR::$status"
+          if [ "$status" = mismatch ]; then
+            title="The AUR package lists different checksums"
+            if gh issue list --state open --search "in:title \"$title\"" --json title --jq '.[].title' | grep -qxF "$title"; then
+              echo "Issue already open: $title"
+            else
+              gh issue create --title "$title" --body-file "$RUNNER_TEMP/aur-issue.md"
+            fi
+          fi
+
+  release:
+    needs: detect
+    if: needs.detect.outputs.status == 'changed'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    container:
+      image: registry.fedoraproject.org/fedora:latest
+      options: --privileged
+    env:
+      GIT_AUTHOR_NAME: Matthias Schabhüttl
+      GIT_AUTHOR_EMAIL: 63157170+mschabhuettl@users.noreply.github.com
+      GIT_COMMITTER_NAME: Matthias Schabhüttl
+      GIT_COMMITTER_EMAIL: 63157170+mschabhuettl@users.noreply.github.com
+    outputs:
+      tag: ${{ steps.commit.outputs.tag }}
+    steps:
+      - name: Install tools
+        run: dnf -q install -y git make gh rpm-build rpmlint lpf genisoimage python3 python3-cryptography openssl wimlib-utils nbdkit nbdkit-basic-filters nbdkit-curl-plugin nbdfuse fuse3 7zip curl glibc-langpack-en
+      - uses: actions/checkout@v6
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Resolve the image
+        run: tools/detect.py check --out "$RUNNER_TEMP/observed.json"
+      # Partial download of the image: fonts, signed catalogs, license.
+      # Nothing from it is uploaded or cached, it is deleted below.
+      - name: Scan the image
+        run: |
+          url=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["url"])' "$RUNNER_TEMP/observed.json")
+          ./extract-fonts.sh --scan "$url" "$RUNNER_TEMP/scan"
+      # Every font must be listed in a catalog signed by Microsoft, and every
+      # file needs a rule in data/rules.json. Otherwise nothing is released.
+      - name: Verify and adopt the image
+        id: adopt
+        run: |
+          rc=0
+          tools/recipe.py adopt --scan "$RUNNER_TEMP/scan" --observed "$RUNNER_TEMP/observed.json" \
+            --issue "$RUNNER_TEMP/issue.md" || rc=$?
+          rm -rf "$RUNNER_TEMP/scan"
+          if [ "$rc" = 3 ]; then
+            echo "blocked=true" >> "$GITHUB_OUTPUT"
+          fi
+          exit "$rc"
+      - name: Open an issue when the image is blocked
+        if: failure() && steps.adopt.outputs.blocked == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Windows 11 image not released"
+          if gh issue list -R "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json title --jq '.[].title' | grep -qxF "$title"; then
+            echo "Issue already open: $title"
+          else
+            gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body-file "$RUNNER_TEMP/issue.md"
+          fi
+      - name: Compare with the AUR package (information only)
+        run: tools/aurinfo.py --out "$RUNNER_TEMP/aur.json" && tools/recipe.py aur "$RUNNER_TEMP/aur.json"
+      - name: Lint and tests
+        run: make lint test
+      # Downloads from Microsoft, builds and installs the fonts, then deletes
+      # everything. Nothing is uploaded or cached.
+      - name: Extraction and lpf build test
+        run: tools/e2e-test.sh local
+      - name: Commit, tag and push
+        id: commit
+        run: |
+          if git diff --quiet; then
+            echo "Nothing to commit"
+            exit 0
+          fi
+          git add data/image.json fonts.sha256 ttf-ms-win11-auto.spec ttf-ms-win11.spec.in
+          version=$(rpm --specfile ttf-ms-win11-auto.spec -q --qf '%{VERSION}-%{RELEASE}\n' --undefine dist | head -1)
+          if git diff --cached --quiet -- ttf-ms-win11-auto.spec; then
+            git commit -m "Record image data for $version"
+            git push origin HEAD:main
+          else
+            git commit -m "Update to Windows 11 image $version"
+            git tag "v$version"
+            git push --atomic origin HEAD:main "v$version"
+            echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Open an issue when the release fails
+        if: failure() && steps.adopt.outputs.blocked != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Release of the new Windows 11 image failed"
+          if gh issue list -R "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json title --jq '.[].title' | grep -qxF "$title"; then
+            echo "Issue already open: $title"
+          else
+            gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "Lint, tests or the extraction test failed. See $RUN_URL"
+          fi
+
+  copr:
+    needs: release
+    permissions:
+      contents: read
+    if: needs.release.outputs.tag != ''
+    uses: ./.github/workflows/copr.yml
+    with:
+      ref: ${{ needs.release.outputs.tag }}
+    secrets: inherit

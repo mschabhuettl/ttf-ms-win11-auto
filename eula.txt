@@ -1,0 +1,21 @@
+ttf-ms-win11: Microsoft Windows 11 fonts
+========================================
+
+Building this package downloads parts of the Windows 11 Enterprise
+evaluation image from Microsoft's server and extracts the Windows 11 fonts
+from it. The fonts are built into packages on this machine only.
+
+The fonts are copyrighted by Microsoft Corporation and its font suppliers
+and are licensed under Microsoft's license terms for Windows, not under an
+open source license. The full terms are installed with the package as
+/usr/share/licenses/ttf-ms-win11/license.rtf. In short, the fonts may only
+be used as permitted by a valid Windows license; they must not be
+redistributed. Depending on where you live, these terms may or may not be
+enforceable for use outside Windows. If in doubt, consult Microsoft's
+license or a lawyer.
+
+By installing the package ttf-ms-win11-auto, or by accepting here, you
+accept these terms: you confirm that you are entitled to use these fonts on
+this machine under Microsoft's terms, and that you will not redistribute the
+resulting packages. When ttf-ms-win11-auto is installed or upgraded with dnf,
+the fonts are built and installed automatically, without asking again.

@@ -1,0 +1,9 @@
+build/
+__pycache__/
+# Never commit anything extracted from the Windows image.
+*.iso
+*.wim
+*.tt[cf]
+*.rtf
+fonts/
+extract.*/

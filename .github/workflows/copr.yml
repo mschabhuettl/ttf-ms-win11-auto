@@ -1,0 +1,48 @@
+name: COPR
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to build
+        type: string
+        required: true
+    secrets:
+      COPR_CONFIG:
+        required: true
+
+concurrency: copr
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:latest
+    steps:
+      - name: Install tools
+        run: dnf -q install -y git make rpm-build copr-cli
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - name: Configure copr-cli
+        env:
+          COPR_CONFIG: ${{ secrets.COPR_CONFIG }}
+        run: |
+          if [ -z "$COPR_CONFIG" ]; then
+            echo "::error::The repository secret COPR_CONFIG is not set (content of ~/.config/copr from https://copr.fedorainfracloud.org/api/)"
+            exit 1
+          fi
+          mkdir -p ~/.config
+          printf '%s\n' "$COPR_CONFIG" > ~/.config/copr
+          chmod 600 ~/.config/copr
+      - name: Create or update the COPR project
+        run: tools/copr-project.sh
+      - name: Build the source package
+        run: make srpm
+      - name: Build in COPR
+        run: copr-cli build ttf-ms-win11-auto build/ttf-ms-win11-auto-*.src.rpm

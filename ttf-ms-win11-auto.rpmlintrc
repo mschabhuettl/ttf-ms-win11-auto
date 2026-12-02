@@ -1,0 +1,10 @@
+# "lpf" is the local package factory, "dnf" the package manager.
+addFilter(r"spelling-error \('(lpf|dnf|eula|txt)',")
+# The dnf hook needs the actions plugin, which nothing else would pull in.
+addFilter(r"explicit-lib-dependency libdnf5-plugin-actions")
+# lpf's build user owns the build state directory.
+addFilter(r"non-standard-(uid|gid) /var/lib/lpf/packages/ttf-ms-win11(/state)? pkg-build")
+# Generated target spec for lpf: it is built on the user's machine, not here.
+addFilter(r"ttf-ms-win11\.spec: W: no-%check-section")
+# The lpf desktop file starts the lpf GUI, which is not a dependency.
+addFilter(r"desktopfile-without-binary")
