@@ -46,8 +46,8 @@ Microsoft, builds %{target_pkg} with the lpf local package factory as an
 unprivileged user and installs it, without further commands. If that fails,
 or the package was installed without dnf, "lpf update" does the same.
 
-The font checksums are verified against Microsoft's signed catalog files before
-each release of this recipe.
+Before each release of this recipe, every font is verified against Microsoft's
+signed catalog files.
 
 
 %prep
