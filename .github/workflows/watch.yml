@@ -44,6 +44,7 @@ jobs:
           fi
       # Information only, no release depends on it.
       - name: Compare with the AUR package
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -113,6 +114,7 @@ jobs:
             gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body-file "$RUNNER_TEMP/issue.md"
           fi
       - name: Compare with the AUR package (information only)
+        continue-on-error: true
         run: tools/aurinfo.py --out "$RUNNER_TEMP/aur.json" && tools/recipe.py aur "$RUNNER_TEMP/aur.json"
       - name: Lint and tests
         run: make lint test

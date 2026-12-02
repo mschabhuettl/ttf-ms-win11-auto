@@ -86,6 +86,12 @@ class CatalogTest(unittest.TestCase):
         with self.assertRaises(catverify.Invalid):
             catverify.load_trust(bad_trust)
 
+    def test_extra_certificate_in_a_pinned_file_is_refused(self):
+        with open(os.path.join(self.trust, "ca-test.pem"), "ab") as f:
+            f.write(self.other.ca.public_bytes(pki.serialization.Encoding.PEM))
+        with self.assertRaises(catverify.Invalid):
+            catverify.load_trust(self.trust)
+
     def test_pinned_certificates_of_the_repository(self):
         cas = catverify.load_trust(catverify.TRUST)
         self.assertEqual(len(cas), 1)

@@ -64,6 +64,13 @@ def children(d, start, end):
 def parse_catalog(data):
     """Return (issued_at, hashes) of a catalog: the signing time (UTC datetime)
     and the set of file hashes (20 and 32 byte values) it lists."""
+    try:
+        return _parse_catalog(data)
+    except (StopIteration, IndexError, ValueError):
+        raise Invalid("malformed catalog") from None
+
+
+def _parse_catalog(data):
     tag, s, e = tlv(data, 0)
     top = list(children(data, s, e))
     if tag != 0x30 or len(top) != 2 or data[top[0][1]:top[0][2]] != SIGNED_DATA_OID:
@@ -104,6 +111,8 @@ def load_trust(trust_dir):
     if set(names) != set(pins):
         raise Invalid("trust/ and trust/fingerprints.txt list different certificates")
     for name in names:
+        if read_bytes(os.path.join(trust_dir, name)).count(b"BEGIN CERTIFICATE") != 1:
+            raise Invalid(f"{name} must hold exactly one certificate")
         der = subprocess.run(["openssl", "x509", "-in", os.path.join(trust_dir, name), "-outform", "DER"],
                              check=True, capture_output=True).stdout
         if hashlib.sha256(der).hexdigest() != pins[name]:

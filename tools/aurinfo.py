@@ -15,6 +15,7 @@ never executed. Prints one status:
 
 import argparse
 import datetime
+import http.client
 import json
 import os
 import re
@@ -85,7 +86,7 @@ def main():
             req = urllib.request.Request(URL, headers={"User-Agent": "aurinfo"})
             text = urllib.request.urlopen(req, timeout=60).read().decode()
         result = compare(state, text)
-    except OSError as e:
+    except (OSError, ValueError, http.client.HTTPException) as e:
         result = {"status": "unavailable", "notes": [str(e)]}
     result["checked"] = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     print(result["status"])

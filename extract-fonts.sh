@@ -120,7 +120,7 @@ local_wim() {
 extract() {
     echo "- Extracting fonts from install.wim"
     rm -rf "$work/out"
-    [ $scan = 0 ] || wiminfo "$1" 1 > "$work/wiminfo.txt"
+    [ $scan = 0 ] || wiminfo "$1" 1 > "$work/wiminfo.txt" || return 1
     wimextract "$1" 1 @"$work/wimpaths" --dest-dir="$work/out" --no-acls --no-attributes
 }
 
