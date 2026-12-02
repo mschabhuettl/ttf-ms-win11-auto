@@ -20,7 +20,7 @@ jobs:
     container: registry.fedoraproject.org/fedora:latest
     steps:
       - name: Install tools
-        run: dnf -q install -y git make rpm-build rpmlint lpf genisoimage python3 glibc-langpack-en
+        run: dnf -q install -y git make rpm-build rpmlint lpf genisoimage python3 python3-cryptography openssl glibc-langpack-en
       - uses: actions/checkout@v6
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Build and rpmlint
