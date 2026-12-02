@@ -75,7 +75,7 @@ else
     wanted=()
 fi
 
-say "Building $pkg $target from Microsoft's Windows 11 image (about 340 MiB download)."
+say "Building $pkg $target from Microsoft's Windows 11 image (about 450 MiB download)."
 say "Installing ttf-ms-win11-auto means you accept Microsoft's license terms ($eula)."
 as_lpf set-state "$pkg" build-wait >/dev/null 2>&1
 as_lpf build "$pkg"
